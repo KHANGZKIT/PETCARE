@@ -18,6 +18,7 @@ Tài liệu hướng dẫn khởi chạy toàn bộ hệ thống **PET CARE** g�
    ```powershell
    Copy-Item .env.example .env
    ```
+   > File `.env.example` dùng sẵn cấu hình phát triển local mặc định (`postgres` / `postgres`) khớp với `be/src/main/resources/application.yml`. Nếu bạn đổi `POSTGRES_PASSWORD` sang giá trị khác, hãy đặt biến môi trường `DB_PASSWORD` tương ứng trước khi chạy Backend.
 2. Khởi chạy container PostgreSQL bằng Docker Compose tại thư mục gốc của dự án:
    ```powershell
    docker compose up -d
@@ -38,6 +39,8 @@ cd be
 .\mvnw.cmd spring-boot:run
 ```
 
+> Nếu máy cài nhiều phiên bản JDK (ví dụ `JAVA_HOME` hệ thống đang trỏ về JDK 17 cho Android Studio), hãy trỏ tạm về JDK 25 trong cửa sổ PowerShell trước khi chạy: `$env:JAVA_HOME = "C:\Program Files\Java\jdk-25.0.5"`.
+>
 > Nếu đặt mật khẩu hoặc thông tin kết nối khác với giá trị mặc định (`postgres` / `postgres`), hãy thiết lập các biến môi trường `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` trước khi chạy.
 
 - **Backend API**: chạy tại `http://localhost:8080`

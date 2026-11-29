@@ -1,6 +1,6 @@
 -- ============================================================
 -- PET CARE - MASTER POSTGRESQL SEED DATA SCRIPT
--- Đã chuẩn hóa: 10 Phòng khám, 10 Staff, 50 Users, 75+ Pets
+-- Đã chuẩn hóa: 10 Phòng khám, 10 Staff, 50 Users, 67 Pets
 -- Slots 30 ngày (21 slots/ngày, 8h30 - 20h30, nghỉ trưa 12h00 - 13h30)
 -- Lịch hẹn chân thực tập trung vào các ngày gần đây
 -- Mật khẩu tất cả tài khoản: Password123
