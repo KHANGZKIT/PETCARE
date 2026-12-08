@@ -218,7 +218,36 @@ public class StaffAppointmentDetailsActivity extends AppCompatActivity {
         );
         binding.btnBack.setOnClickListener(v -> finish());
         binding.btnMoreMenu.setOnClickListener(v -> {
-            Toast.makeText(this, "Tùy chọn khác cho lịch hẹn", Toast.LENGTH_SHORT).show();
+            android.widget.PopupMenu menu = new android.widget.PopupMenu(this, v);
+            menu.getMenu().add(0, 1, 0, "Tải lại thông tin lịch hẹn");
+            menu.getMenu().add(0, 2, 1, "Sao chép mã lịch hẹn");
+            menu.getMenu().add(0, 3, 2, "Gọi khách hàng");
+            menu.setOnMenuItemClickListener(item -> {
+                if (item.getItemId() == 1) {
+                    Toast.makeText(this, "Đang làm mới dữ liệu lịch hẹn...", Toast.LENGTH_SHORT).show();
+                    fetchLiveStaffAppointmentDetail();
+                    return true;
+                } else if (item.getItemId() == 2) {
+                    String ref = currentAppt != null && currentAppt.getRef() != null ? currentAppt.getRef() : "";
+                    android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                    if (cm != null && !ref.isEmpty()) {
+                        cm.setPrimaryClip(android.content.ClipData.newPlainText("BookingRef", ref));
+                        Toast.makeText(this, "Đã sao chép mã " + ref, Toast.LENGTH_SHORT).show();
+                    }
+                    return true;
+                } else if (item.getItemId() == 3) {
+                    String phone = currentAppt != null ? currentAppt.getCustomerPhone() : null;
+                    if (phone != null && !phone.trim().isEmpty()) {
+                        Intent callIntent = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + phone.replaceAll("\\s+", "")));
+                        startActivity(callIntent);
+                    } else {
+                        Toast.makeText(this, "Chưa có số điện thoại khách hàng", Toast.LENGTH_SHORT).show();
+                    }
+                    return true;
+                }
+                return false;
+            });
+            menu.show();
         });
     }
 

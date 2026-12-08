@@ -465,7 +465,8 @@ public class MainActivity extends AppCompatActivity {
     private void bindUpcomingCard(AppointmentResponse res) {
         AppointmentItem item = res.toAppointmentItem();
 
-        binding.ivUpcomingPetAvatar.setImageResource(item.getPetImgRes());
+        com.example.petcareui.utils.PetAvatarUtils.bindPetAvatar(
+                binding.ivUpcomingPetAvatar, res.getPetId(), item.getPetImgRes());
 
         binding.tvUpcomingService.setText(res.getServiceName() != null ? res.getServiceName() : item.getService());
 
@@ -569,7 +570,8 @@ public class MainActivity extends AppCompatActivity {
             PetItem mapped = res.toPetItem();
             ItemHomePetCardBinding card = ItemHomePetCardBinding.inflate(inflater, binding.containerHomePets, false);
 
-            card.ivHomePetAvatar.setImageResource(mapped.getImageResId());
+            com.example.petcareui.utils.PetAvatarUtils.bindPetAvatar(
+                    card.ivHomePetAvatar, mapped.getNumericId(), mapped.getImageResId());
 
             card.tvHomePetName.setText(res.getName() != null && !res.getName().trim().isEmpty() ? res.getName().trim() : "Bé cưng");
 

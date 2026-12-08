@@ -116,7 +116,8 @@ public class PetDetailsActivity extends AppCompatActivity {
         String rawSpecies = pet.getRawSpecies() != null && !pet.getRawSpecies().trim().isEmpty()
                 ? pet.getRawSpecies().trim() : "Thú cưng";
 
-        binding.ivPetHeroAvatar.setImageResource(pet.getImageResId());
+        com.example.petcareui.utils.PetAvatarUtils.bindPetAvatar(
+                binding.ivPetHeroAvatar, pet.getNumericId(), pet.getImageResId());
 
         binding.tvPetHeroName.setText(petName);
 

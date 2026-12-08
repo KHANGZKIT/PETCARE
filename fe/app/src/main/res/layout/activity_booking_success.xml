@@ -76,6 +76,23 @@
                     android:textColor="@color/ds_warning"
                     android:textSize="12.5sp"
                     app:fontFamily="@font/open_sans_semibold" />
+
+                <TextView
+                    android:id="@+id/tvBookingRefBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_chip_inactive"
+                    android:fontFamily="@font/open_sans_semibold"
+                    android:fontFeatureSettings="tnum"
+                    android:paddingStart="12dp"
+                    android:paddingTop="4dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="4dp"
+                    android:text="Mã lịch hẹn: PC-0001"
+                    android:textColor="@color/ds_text_primary"
+                    android:textSize="12.5sp"
+                    app:fontFamily="@font/open_sans_semibold" />
             </LinearLayout>
 
             <!-- 2. Phiếu tóm tắt lịch hẹn (Ticket Card viền mảnh 1dp #E6DFD5) -->

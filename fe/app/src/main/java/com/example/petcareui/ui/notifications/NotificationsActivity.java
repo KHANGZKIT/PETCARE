@@ -43,6 +43,7 @@ public class NotificationsActivity extends AppCompatActivity {
     private TokenManager tokenManager;
     private final List<NotificationItem> notifications = new ArrayList<>();
     private boolean isStaff = false;
+    private String lastErrorMessage = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -100,6 +101,13 @@ public class NotificationsActivity extends AppCompatActivity {
     }
 
     private void observeViewModel() {
+        viewModel.getErrorMessage().observe(this, err -> {
+            lastErrorMessage = err;
+            if (err != null && !err.isEmpty()) {
+                renderState();
+            }
+        });
+
         viewModel.getAppointmentSnapshots().observe(this, snapshots -> {
             notifications.clear();
             if (snapshots != null && !snapshots.isEmpty()) {
@@ -132,6 +140,10 @@ public class NotificationsActivity extends AppCompatActivity {
         });
 
         binding.btnEmptyBackHome.setOnClickListener(v -> {
+            if (lastErrorMessage != null && !lastErrorMessage.isEmpty()) {
+                viewModel.loadNotifications(isStaff);
+                return;
+            }
             Intent intent = new Intent(this, isStaff ? StaffDashboardActivity.class : MainActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             startActivity(intent);
@@ -145,6 +157,15 @@ public class NotificationsActivity extends AppCompatActivity {
             binding.tvMarkAllRead.setVisibility(View.GONE);
             binding.layoutNotificationsContent.setVisibility(View.GONE);
             binding.layoutEmptyState.setVisibility(View.VISIBLE);
+            if (lastErrorMessage != null && !lastErrorMessage.isEmpty()) {
+                binding.tvEmptyTitle.setText("Không thể tải thông báo");
+                binding.tvEmptyDesc.setText(lastErrorMessage);
+                binding.tvEmptyActionText.setText("Thử tải lại");
+            } else {
+                binding.tvEmptyTitle.setText("Bạn đã đọc hết thông báo");
+                binding.tvEmptyDesc.setText("Thông báo xác nhận lịch và nhắc hẹn khám sẽ xuất hiện tại đây.");
+                binding.tvEmptyActionText.setText("Về trang chủ");
+            }
             todayAdapter.submitList(null);
             earlierAdapter.submitList(null);
         } else {

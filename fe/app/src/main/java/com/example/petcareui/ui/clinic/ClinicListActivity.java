@@ -266,8 +266,7 @@ public class ClinicListActivity extends AppCompatActivity {
             @Override public void afterTextChanged(Editable s) {}
         });
 
-        binding.btnFilter.setOnClickListener(v ->
-                Toast.makeText(this, "Bộ lọc: Đang hiển thị các cơ sở tại Hà Nội", Toast.LENGTH_SHORT).show());
+        binding.btnFilter.setOnClickListener(v -> showQuickFilterDialog());
 
         binding.tvSortOption.setOnClickListener(v -> {
             viewModel.toggleSortMode();
@@ -311,6 +310,39 @@ public class ClinicListActivity extends AppCompatActivity {
         } else {
             binding.tvLocationSubtitle.setText("Vị trí: " + safeLabel + " ▾");
         }
+    }
+
+    private void showQuickFilterDialog() {
+        String[] options = new String[]{
+                "Tất cả phòng khám",
+                "Đang mở cửa",
+                "Gần vị trí hiện tại nhất",
+                "Cấp cứu 24/7",
+                "Đổi khu vực định vị GPS"
+        };
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("Lọc nhanh phòng khám")
+                .setItems(options, (dialog, which) -> {
+                    switch (which) {
+                        case 0:
+                            viewModel.setFilterMode("all");
+                            break;
+                        case 1:
+                            viewModel.setFilterMode("open");
+                            break;
+                        case 2:
+                            viewModel.setFilterMode("nearby");
+                            break;
+                        case 3:
+                            viewModel.setFilterMode("emergency");
+                            break;
+                        case 4:
+                            showChangeLocationDialog();
+                            break;
+                    }
+                })
+                .setNegativeButton("Đóng", null)
+                .show();
     }
 
     private void showChangeLocationDialog() {

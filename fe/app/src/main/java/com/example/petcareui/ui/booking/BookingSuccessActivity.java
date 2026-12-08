@@ -137,6 +137,8 @@ public class BookingSuccessActivity extends AppCompatActivity {
                 ? clinicItem.getName().trim()
                 : "Phòng khám";
         binding.tvSuccessSubtitle.setText(clinicShort + " đã nhận yêu cầu của bạn. Lịch hẹn đang chờ phòng khám xác nhận.");
+        String safeRef = (bookingRef != null && !bookingRef.trim().isEmpty()) ? bookingRef.trim() : "PC-0001";
+        binding.tvBookingRefBadge.setText("Mã lịch hẹn: " + safeRef);
 
         // Thẻ tóm tắt: Dịch vụ
         binding.tvServiceName.setText(serviceItem.getName());
@@ -151,8 +153,26 @@ public class BookingSuccessActivity extends AppCompatActivity {
         binding.tvDateTime.setText(dateItem.getFullDate() + " · " + timeSlotItem.getTime());
 
         // Thẻ tóm tắt: Thú cưng
-        binding.tvPetNameBreed.setText(petItem.getName() + " · " + petItem.getBreed());
-        binding.tvPetAgeSex.setText(petItem.getAge() + " · " + petItem.getSex());
+        String petName = petItem.getName() != null ? petItem.getName().trim() : "Bé cưng";
+        String petBreed = petItem.getBreed() != null ? petItem.getBreed().trim() : "";
+        String petSpecies = petItem.getSpecies() != null ? petItem.getSpecies().trim() : "";
+        String breedOrSpecies = !petBreed.isEmpty() ? petBreed : petSpecies;
+        binding.tvPetNameBreed.setText(!breedOrSpecies.isEmpty() ? petName + " · " + breedOrSpecies : petName);
+
+        String petAge = petItem.getAge() != null ? petItem.getAge().trim() : "";
+        String petSex = petItem.getSex() != null ? petItem.getSex().replace("♂", "").replace("♀", "").trim() : "";
+        if (!petAge.isEmpty() && !petSex.isEmpty()) {
+            binding.tvPetAgeSex.setText(petAge + " · " + petSex);
+            binding.tvPetAgeSex.setVisibility(android.view.View.VISIBLE);
+        } else if (!petAge.isEmpty()) {
+            binding.tvPetAgeSex.setText(petAge);
+            binding.tvPetAgeSex.setVisibility(android.view.View.VISIBLE);
+        } else if (!petSex.isEmpty()) {
+            binding.tvPetAgeSex.setText(petSex);
+            binding.tvPetAgeSex.setVisibility(android.view.View.VISIBLE);
+        } else {
+            binding.tvPetAgeSex.setVisibility(android.view.View.GONE);
+        }
     }
 
     private void setupActions() {

@@ -63,6 +63,13 @@
             <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
 
+        <!-- OpenAPI / Swagger UI (Spring Boot 4 compatible v3.x) -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>3.2.1</version>
+        </dependency>
+
         <!-- Bean Validation (Jakarta Validation) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

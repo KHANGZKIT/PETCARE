@@ -226,8 +226,31 @@ public class StaffAppointmentsActivity extends AppCompatActivity {
             @Override public void afterTextChanged(Editable s) {}
         });
 
-        binding.btnFilterSliders.setOnClickListener(v ->
-                Toast.makeText(this, "Bộ lọc nâng cao theo ngày & bác sĩ", Toast.LENGTH_SHORT).show());
+        binding.btnFilterSliders.setOnClickListener(v -> {
+            String[] labels = new String[]{
+                    "Tất cả ngày",
+                    "Chỉ lịch hẹn hôm nay",
+                    "Từ hôm nay trở đi"
+            };
+            String[] values = new String[]{"ALL", "TODAY", "UPCOMING"};
+            int checked = 0;
+            String cur = viewModel.getDateFilter();
+            for (int i = 0; i < values.length; i++) {
+                if (values[i].equalsIgnoreCase(cur)) {
+                    checked = i;
+                    break;
+                }
+            }
+            new androidx.appcompat.app.AlertDialog.Builder(this)
+                    .setTitle("Lọc lịch hẹn theo ngày")
+                    .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                        viewModel.setDateFilter(values[which]);
+                        Toast.makeText(this, "Đang hiển thị: " + labels[which], Toast.LENGTH_SHORT).show();
+                        dialog.dismiss();
+                    })
+                    .setNegativeButton("Đóng", null)
+                    .show();
+        });
     }
 
     private void updateFilterChipStyles(String activeFilter) {

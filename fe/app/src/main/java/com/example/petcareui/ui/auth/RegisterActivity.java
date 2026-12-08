@@ -170,10 +170,10 @@ public class RegisterActivity extends AppCompatActivity {
             binding.layoutErrorEmail.setVisibility(View.GONE);
         }
 
-        // 3. Kiểm tra Số điện thoại
-        if (phone.isEmpty() || phone.length() < 9 || phone.length() > 11) {
+        // 3. Kiểm tra Số điện thoại (đồng bộ regex Backend: ^(0|\+84)[0-9]{9,10}$)
+        if (phone.isEmpty() || !phone.matches("^(0|\\+84)[0-9]{9,10}$")) {
             binding.boxPhone.setBackgroundResource(R.drawable.bg_input_field_error);
-            binding.tvErrorPhone.setText("Vui lòng nhập số điện thoại hợp lệ (9 - 11 chữ số).");
+            binding.tvErrorPhone.setText("Số điện thoại không hợp lệ (bắt đầu bằng 0 hoặc +84, gồm 10–11 chữ số).");
             binding.layoutErrorPhone.setVisibility(View.VISIBLE);
             isValid = false;
         } else {

@@ -143,6 +143,35 @@ public class TokenManager {
         prefs.edit().putStringSet(key, copy).apply();
     }
 
+    private String getFavoriteClinicsPrefKey() {
+        Long uid = getUserId();
+        return "fav_clinics_" + (uid != null ? uid : 0L);
+    }
+
+    public boolean isFavoriteClinic(Long clinicId) {
+        if (clinicId == null) return false;
+        java.util.Set<String> set = prefs.getStringSet(getFavoriteClinicsPrefKey(), java.util.Collections.emptySet());
+        return set != null && set.contains(String.valueOf(clinicId));
+    }
+
+    public boolean toggleFavoriteClinic(Long clinicId) {
+        if (clinicId == null) return false;
+        String key = getFavoriteClinicsPrefKey();
+        String idStr = String.valueOf(clinicId);
+        java.util.Set<String> existing = prefs.getStringSet(key, null);
+        java.util.Set<String> copy = existing != null ? new java.util.HashSet<>(existing) : new java.util.HashSet<>();
+        boolean nowFavorite;
+        if (copy.contains(idStr)) {
+            copy.remove(idStr);
+            nowFavorite = false;
+        } else {
+            copy.add(idStr);
+            nowFavorite = true;
+        }
+        prefs.edit().putStringSet(key, copy).apply();
+        return nowFavorite;
+    }
+
     public void clear() {
         boolean onboardingDone = isOnboardingCompleted();
         boolean notificationsEnabled = isNotificationsEnabled();

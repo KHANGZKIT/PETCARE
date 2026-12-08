@@ -17,11 +17,16 @@ import com.example.petcareui.data.api.ApiErrorParser;
 import com.example.petcareui.data.model.ClinicItem;
 import com.example.petcareui.data.model.PetItem;
 import com.example.petcareui.data.model.ServiceItem;
+import com.example.petcareui.data.dto.response.ClinicSlotResponse;
 import com.example.petcareui.data.dto.response.ServiceResponse;
 import com.example.petcareui.databinding.ActivityClinicDetailsBinding;
 import com.example.petcareui.databinding.ItemServiceSelectableBinding;
 import com.example.petcareui.utils.ServiceDisplayUtils;
+import com.example.petcareui.utils.TokenManager;
 import com.example.petcareui.utils.UiMotionUtils;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -75,6 +80,7 @@ public class ClinicDetailsActivity extends AppCompatActivity {
         setupBookingCTA();
         setupParallaxAndMotion();
         loadServicesFromApi();
+        loadFastestSlotFromApi();
     }
 
     private void setupParallaxAndMotion() {
@@ -167,19 +173,59 @@ public class ClinicDetailsActivity extends AppCompatActivity {
 
         binding.tvMapLocationDesc.setText(clinicItem.getAddress());
 
-        // Khung giờ trống gần nhất
-        java.time.LocalDate today = java.time.LocalDate.now();
-        String dayOfWeekStr = "Hôm nay";
-        switch (today.getDayOfWeek()) {
-            case MONDAY: dayOfWeekStr = "Thứ 2"; break;
-            case TUESDAY: dayOfWeekStr = "Thứ 3"; break;
-            case WEDNESDAY: dayOfWeekStr = "Thứ 4"; break;
-            case THURSDAY: dayOfWeekStr = "Thứ 5"; break;
-            case FRIDAY: dayOfWeekStr = "Thứ 6"; break;
-            case SATURDAY: dayOfWeekStr = "Thứ 7"; break;
-            case SUNDAY: dayOfWeekStr = "Chủ nhật"; break;
+        // Khung giờ trống gần nhất: hiển thị trạng thái đang tải rồi cập nhật từ API thực tế
+        binding.tvFastestSlot.setText("Đang kiểm tra khung giờ trống gần nhất...");
+    }
+
+    private void loadFastestSlotFromApi() {
+        Long clinicId = clinicItem != null ? clinicItem.getNumericId() : null;
+        if (clinicId == null) {
+            binding.tvFastestSlot.setText("Chạm Đặt lịch khám để xem khung giờ trống");
+            return;
         }
-        binding.tvFastestSlot.setText("Khung giờ trống gần nhất · " + dayOfWeekStr + " " + today.getDayOfMonth() + "/" + today.getMonthValue() + " · 08:30");
+        LocalDate today = LocalDate.now();
+        fetchEarliestSlotForDate(clinicId, today, true);
+    }
+
+    private void fetchEarliestSlotForDate(long clinicId, LocalDate targetDate, boolean fallbackToTomorrow) {
+        ApiClient.getClinicApi().getSlotsByClinicAndDate(clinicId, targetDate.toString())
+                .enqueue(new Callback<List<ClinicSlotResponse>>() {
+                    @Override
+                    public void onResponse(Call<List<ClinicSlotResponse>> call, Response<List<ClinicSlotResponse>> response) {
+                        if (isFinishing() || isDestroyed()) return;
+                        if (response.isSuccessful() && response.body() != null) {
+                            boolean isToday = targetDate.equals(LocalDate.now());
+                            LocalTime now = LocalTime.now();
+                            for (ClinicSlotResponse slot : response.body()) {
+                                if (!slot.isAvailable()) continue;
+                                String startStr = slot.getFormattedStartTime();
+                                if (isToday && startStr != null && startStr.length() >= 5) {
+                                    try {
+                                        if (!LocalTime.parse(startStr.substring(0, 5)).isAfter(now)) {
+                                            continue;
+                                        }
+                                    } catch (Exception ignored) {
+                                    }
+                                }
+                                String dayLabel = isToday ? "Hôm nay" : "Ngày mai";
+                                String dateShort = String.format(Locale.US, "%02d/%02d", targetDate.getDayOfMonth(), targetDate.getMonthValue());
+                                binding.tvFastestSlot.setText("Khung giờ trống gần nhất · " + dayLabel + " " + dateShort + " · " + startStr);
+                                return;
+                            }
+                        }
+                        if (fallbackToTomorrow) {
+                            fetchEarliestSlotForDate(clinicId, targetDate.plusDays(1), false);
+                        } else {
+                            binding.tvFastestSlot.setText("Chạm Đặt lịch khám để xem khung giờ các ngày tiếp theo");
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<List<ClinicSlotResponse>> call, Throwable t) {
+                        if (isFinishing() || isDestroyed()) return;
+                        binding.tvFastestSlot.setText("Chạm Đặt lịch khám để xem khung giờ trống");
+                    }
+                });
     }
 
     private void setupTopBarActions() {
@@ -195,8 +241,14 @@ public class ClinicDetailsActivity extends AppCompatActivity {
             startActivity(Intent.createChooser(shareIntent, "Chia sẻ phòng khám qua"));
         });
 
+        Long clinicId = clinicItem != null ? clinicItem.getNumericId() : null;
+        TokenManager tm = TokenManager.getInstance(this);
+        isFavorite = tm.isFavoriteClinic(clinicId);
+        binding.btnHeart.setColorFilter(ContextCompat.getColor(
+                this, isFavorite ? R.color.warm_coral : R.color.text_foreground));
+
         binding.btnHeart.setOnClickListener(v -> {
-            isFavorite = !isFavorite;
+            isFavorite = tm.toggleFavoriteClinic(clinicId);
             UiMotionUtils.animateSelectionPop(binding.btnHeart);
             if (isFavorite) {
                 binding.btnHeart.setColorFilter(ContextCompat.getColor(this, R.color.warm_coral));

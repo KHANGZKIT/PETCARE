@@ -611,7 +611,8 @@ public class DateTimeActivity extends AppCompatActivity {
         binding.btnNotifyWhenAvailable.setOnClickListener(v -> {
             if (selectedDateIndex >= 0 && selectedDateIndex < dates.size()) {
                 DateItem d = dates.get(selectedDateIndex);
-                Toast.makeText(this, "Đã bật thông báo khi có khung giờ trống ngày " + d.getShortDate(), Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Đang tải lại khung giờ ngày " + d.getShortDate() + "...", Toast.LENGTH_SHORT).show();
+                loadSlotsForDate(d);
             }
         });
     }

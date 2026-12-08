@@ -42,6 +42,7 @@ public class AddPetActivity extends AppCompatActivity {
     private String selectedSpecies = "Chó";
     private String selectedGender = "Đực";
     private PetItem editingPet = null;
+    private Uri pickedAvatarUri = null;
 
     private final ActivityResultLauncher<String> pickImageLauncher =
             registerForActivityResult(new ActivityResultContracts.GetContent(), this::onAvatarPicked);
@@ -92,6 +93,7 @@ public class AddPetActivity extends AppCompatActivity {
 
     private void onAvatarPicked(Uri uri) {
         if (uri == null) return;
+        pickedAvatarUri = uri;
         binding.layoutCameraPlaceholder.setVisibility(View.GONE);
         binding.ivSelectedAvatarPreview.setVisibility(View.VISIBLE);
         binding.ivSelectedAvatarPreview.setImageURI(uri);
@@ -165,10 +167,14 @@ public class AddPetActivity extends AppCompatActivity {
         binding.tvAddPetScreenTitle.setText("Chỉnh sửa thú cưng");
         binding.btnSavePet.setText("Lưu thay đổi");
 
-        if (editingPet.getImageResId() != 0) {
+        if (editingPet.getImageResId() != 0 || com.example.petcareui.utils.PetAvatarUtils.getCustomAvatarFile(this, editingPet.getNumericId()) != null) {
             binding.layoutCameraPlaceholder.setVisibility(View.GONE);
             binding.ivSelectedAvatarPreview.setVisibility(View.VISIBLE);
-            binding.ivSelectedAvatarPreview.setImageResource(editingPet.getImageResId());
+            com.example.petcareui.utils.PetAvatarUtils.bindPetAvatar(
+                    binding.ivSelectedAvatarPreview,
+                    editingPet.getNumericId(),
+                    editingPet.getImageResId()
+            );
         }
 
         if (editingPet.getName() != null) {
@@ -272,6 +278,7 @@ public class AddPetActivity extends AppCompatActivity {
                     if (isFinishing() || isDestroyed()) return;
                     setLoading(false);
                     if (response.isSuccessful()) {
+                        com.example.petcareui.utils.PetAvatarUtils.deleteCustomAvatar(AddPetActivity.this, editId);
                         Toast.makeText(AddPetActivity.this, "Đã xóa hồ sơ bé " + petName, Toast.LENGTH_SHORT).show();
                         setResult(RESULT_OK);
                         finish();
@@ -353,6 +360,11 @@ public class AddPetActivity extends AppCompatActivity {
                     if (isFinishing() || isDestroyed()) return;
                     setLoading(false);
                     if (response.isSuccessful() && response.body() != null) {
+                        Long savedPetId = response.body().getId() != null ? response.body().getId() : editId;
+                        if (pickedAvatarUri != null && savedPetId != null) {
+                            com.example.petcareui.utils.PetAvatarUtils.saveCustomAvatar(
+                                    AddPetActivity.this, savedPetId, pickedAvatarUri);
+                        }
                         setResult(RESULT_OK);
                         finish();
                     } else {

@@ -44,6 +44,7 @@ public class StaffAppointmentsViewModel extends ViewModel {
     private final MutableLiveData<Boolean> unauthorizedEvent = new MutableLiveData<>(false);
 
     private String searchQuery = "";
+    private String dateFilter = "ALL"; // ALL, TODAY, UPCOMING
 
     public LiveData<String> getUiState() {
         return uiState;
@@ -89,8 +90,20 @@ public class StaffAppointmentsViewModel extends ViewModel {
         }
     }
 
+    public String getDateFilter() {
+        return dateFilter;
+    }
+
+    public void setDateFilter(String filter) {
+        this.dateFilter = filter != null ? filter : "ALL";
+        if (!"loading".equals(uiState.getValue()) && !"error".equals(uiState.getValue())) {
+            applyFilter();
+        }
+    }
+
     public void resetSearchAndFilter() {
         this.searchQuery = "";
+        this.dateFilter = "ALL";
         currentFilter.setValue("ALL");
         applyFilter();
     }
@@ -143,15 +156,22 @@ public class StaffAppointmentsViewModel extends ViewModel {
 
     private void applyFilter() {
         String activeFilter = currentFilter.getValue() != null ? currentFilter.getValue() : "ALL";
+        String todayIso = java.time.LocalDate.now().toString();
         List<StaffAppointmentItem> result = new ArrayList<>();
         for (StaffAppointmentItem item : allAppointments) {
             boolean matchesFilter = "ALL".equalsIgnoreCase(activeFilter)
                     || activeFilter.equalsIgnoreCase(item.getStatus());
+            boolean matchesDate = true;
+            if ("TODAY".equalsIgnoreCase(dateFilter)) {
+                matchesDate = item.getDate() != null && item.getDate().startsWith(todayIso);
+            } else if ("UPCOMING".equalsIgnoreCase(dateFilter)) {
+                matchesDate = item.getDate() != null && item.getDate().compareTo(todayIso) >= 0;
+            }
             boolean matchesSearch = searchQuery.isEmpty()
                     || (item.getPet() != null && item.getPet().toLowerCase(Locale.ROOT).contains(searchQuery))
                     || (item.getCustomer() != null && item.getCustomer().toLowerCase(Locale.ROOT).contains(searchQuery))
                     || (item.getService() != null && item.getService().toLowerCase(Locale.ROOT).contains(searchQuery));
-            if (matchesFilter && matchesSearch) {
+            if (matchesFilter && matchesDate && matchesSearch) {
                 result.add(item);
             }
         }

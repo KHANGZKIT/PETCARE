@@ -85,7 +85,8 @@ public class PetListAdapter extends RecyclerView.Adapter<PetListAdapter.PetViewH
         }
 
         void bind(PetItem pet, int position) {
-            binding.ivPetAvatar.setImageResource(pet.getImageResId());
+            com.example.petcareui.utils.PetAvatarUtils.bindPetAvatar(
+                    binding.ivPetAvatar, pet.getNumericId(), pet.getImageResId());
 
             binding.tvPetName.setText(pet.getName());
 

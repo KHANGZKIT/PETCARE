@@ -300,7 +300,8 @@ public class AppointmentDetailsActivity extends AppCompatActivity {
                         appt.setPetBreed(p.getBreed());
                         appt.setPetAge(p.getAge());
                         appt.setPetGender(p.getGender());
-                        binding.ivPetAvatar.setImageResource(resolvedPetItem.getImageResId());
+                        com.example.petcareui.utils.PetAvatarUtils.bindPetAvatar(
+                                binding.ivPetAvatar, p.getId(), resolvedPetItem.getImageResId());
                         binding.tvPetDetails.setText(buildPetSubtitle(
                                 p.getSpecies(),
                                 resolvedPetItem.getBreed(),

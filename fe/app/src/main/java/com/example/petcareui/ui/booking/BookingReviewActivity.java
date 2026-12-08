@@ -209,8 +209,26 @@ public class BookingReviewActivity extends AppCompatActivity {
         binding.tvDateTime.setText(dateItem.getFullDate() + " · " + timeSlotItem.getTime());
 
         // Hàng 4: Thú cưng
-        binding.tvPetNameBreed.setText(petItem.getName() + " · " + petItem.getBreed());
-        binding.tvPetAgeSex.setText(petItem.getAge() + " · " + petItem.getSex());
+        String petName = petItem.getName() != null ? petItem.getName().trim() : "Bé cưng";
+        String petBreed = petItem.getBreed() != null ? petItem.getBreed().trim() : "";
+        String petSpecies = petItem.getSpecies() != null ? petItem.getSpecies().trim() : "";
+        String breedOrSpecies = !petBreed.isEmpty() ? petBreed : petSpecies;
+        binding.tvPetNameBreed.setText(!breedOrSpecies.isEmpty() ? petName + " · " + breedOrSpecies : petName);
+
+        String petAge = petItem.getAge() != null ? petItem.getAge().trim() : "";
+        String petSex = petItem.getSex() != null ? petItem.getSex().replace("♂", "").replace("♀", "").trim() : "";
+        if (!petAge.isEmpty() && !petSex.isEmpty()) {
+            binding.tvPetAgeSex.setText(petAge + " · " + petSex);
+            binding.tvPetAgeSex.setVisibility(View.VISIBLE);
+        } else if (!petAge.isEmpty()) {
+            binding.tvPetAgeSex.setText(petAge);
+            binding.tvPetAgeSex.setVisibility(View.VISIBLE);
+        } else if (!petSex.isEmpty()) {
+            binding.tvPetAgeSex.setText(petSex);
+            binding.tvPetAgeSex.setVisibility(View.VISIBLE);
+        } else {
+            binding.tvPetAgeSex.setVisibility(View.GONE);
+        }
 
         // Tổng ước tính
         binding.tvEstimatedTotal.setText(serviceItem.getPrice());

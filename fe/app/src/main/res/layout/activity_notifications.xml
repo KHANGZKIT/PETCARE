@@ -164,6 +164,7 @@
                     android:src="@drawable/mascot_corgi_wave" />
 
                 <TextView
+                    android:id="@+id/tvEmptyTitle"
                     style="@style/TextAppearance.PetCare.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -175,6 +176,7 @@
                     app:fontFamily="@font/open_sans_bold" />
 
                 <TextView
+                    android:id="@+id/tvEmptyDesc"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
@@ -199,6 +201,7 @@
                     android:paddingEnd="24dp">
 
                     <TextView
+                        android:id="@+id/tvEmptyActionText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/open_sans_semibold"
